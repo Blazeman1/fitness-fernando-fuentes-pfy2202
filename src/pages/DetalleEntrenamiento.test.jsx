@@ -1,6 +1,6 @@
 // Ficha de un entrenamiento: datos REST + ejercicios, repeticiones y calorías
 // por GraphQL, y el formulario para sumarlo al plan.
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { graphql, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { MockedProvider } from '@apollo/client/testing/react';
@@ -96,7 +96,8 @@ describe('DetalleEntrenamiento (MSW: REST + GraphQL)', () => {
     cambiarEscenario('error500');
     const { user } = renderizarApp('/entrenamientos/core-15');
     const alerta = await screen.findByRole('alert');
-    cambiarEscenario('normal');
+    // El panel del simulador está montado y se actualiza: el cambio va dentro de act.
+    act(() => cambiarEscenario('normal'));
     await user.click(within(alerta).getByRole('button', { name: 'Reintentar' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Core en 15 minutos' })).toBeInTheDocument();
   });

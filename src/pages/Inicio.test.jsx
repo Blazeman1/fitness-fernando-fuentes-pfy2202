@@ -1,6 +1,6 @@
 // Página de inicio: listado de entrenamientos (API REST simulada con MSW),
 // filtros en la URL, búsqueda, orden y estados de carga y error.
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { renderizarApp } from '../../jest/utilidades';
 import { servidor } from '../../jest/servidor';
@@ -115,7 +115,8 @@ describe('Inicio: listado de entrenamientos', () => {
     expect(alerta).toHaveTextContent('El servidor tuvo un problema');
     expect(alerta).toHaveTextContent('Detalle técnico: código 500 · 3 intentos');
 
-    cambiarEscenario('normal');
+    // El panel del simulador está montado y se actualiza: el cambio va dentro de act.
+    act(() => cambiarEscenario('normal'));
     await user.click(within(alerta).getByRole('button', { name: 'Reintentar' }));
     expect(await screen.findByText('12 entrenamientos')).toBeInTheDocument();
   });

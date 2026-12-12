@@ -77,11 +77,14 @@ describe('main.jsx', () => {
     it('una recarga durante el arranque suma un intento, pero aún inicia MSW', async () => {
       abiertaCon('reload');
       sessionStorage.setItem(MARCA, '1');
+      // Se espía la escritura en vez de leer la marca al final: en un equipo
+      // lento la página alcanza a estar 1,5 s estable y la cuenta ya volvió a cero.
+      const escritura = jest.spyOn(Storage.prototype, 'setItem');
       const worker = { start: jest.fn(() => Promise.resolve()) };
       arrancar({ worker });
       expect(await screen.findByRole('link', { name: 'Core en 15 minutos' })).toBeInTheDocument();
       expect(worker.start).toHaveBeenCalled();
-      expect(sessionStorage.getItem(MARCA)).toBe('2');
+      expect(escritura).toHaveBeenCalledWith(MARCA, '2');
     });
 
     it('con dos recargas inestables seguidas no vuelve a iniciar MSW (corta el ciclo de Firefox)', async () => {

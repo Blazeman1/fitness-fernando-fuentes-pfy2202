@@ -92,6 +92,7 @@ describe('MiPlan', () => {
     renderizarApp('/mi-plan');
     expect(await screen.findByText('100 kcal')).toBeInTheDocument();
     expect(sesiones()).toHaveLength(2);
+    expect(consultas).toHaveLength(1); // Los ids van sin repetidos: ["core-15"]
   });
 
   it('"Ver" lleva a la ficha del entrenamiento', async () => {
